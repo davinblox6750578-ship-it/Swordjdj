@@ -117,6 +117,24 @@ public final class PreviewActivity extends Activity {
 
             float[][] targets = {{w*.30f,h*.38f},{w*.68f,h*.58f},{w*.48f,h*.76f}};
             String[] names = {"ALVO A", "ALVO B", "ALVO C"};
+
+            // Origem fictícia na altura da barriga do jogador local simulado.
+            float playerX = w * .50f;
+            float playerBellyY = h * .84f;
+
+            // Seleciona o alvo mais próximo da origem, recalculando a cada desenho.
+            int nearest = 0;
+            float nearestDistance = Float.MAX_VALUE;
+            for (int i=0;i<targets.length;i++) {
+                float dx = targets[i][0] - playerX;
+                float dy = targets[i][1] - playerBellyY;
+                float distanceSquared = dx*dx + dy*dy;
+                if (distanceSquared < nearestDistance) {
+                    nearestDistance = distanceSquared;
+                    nearest = i;
+                }
+            }
+
             for (int i=0;i<targets.length;i++) {
                 float x=targets[i][0], y=targets[i][1];
                 p.setColor(boxColor);
@@ -125,7 +143,11 @@ public final class PreviewActivity extends Activity {
                     // Limites do personagem fictício na cena de demonstração.
                     c.drawRect(x-dp(22), y-dp(42), x+dp(22), y+dp(42), p);
                 }
-                if (mode == 1) c.drawLine(w/2, h-dp(18), x, y+dp(38), p);
+                if (mode == 1 && i == nearest) {
+                    // Linha imediata da barriga simulada até o alvo fictício mais próximo.
+                    p.setStrokeWidth(dp(2));
+                    c.drawLine(playerX, playerBellyY, x, y, p);
+                }
                 if (mode == 2) {
                     p.setStyle(Paint.Style.FILL);
                     p.setTextSize(dp(13));
@@ -135,6 +157,11 @@ public final class PreviewActivity extends Activity {
                 p.setColor(0xFFB8A3FF);
                 c.drawCircle(x, y, dp(5), p);
             }
+
+            // Marcador do jogador local fictício usado como origem da linha.
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Color.WHITE);
+            c.drawCircle(playerX, playerBellyY, dp(6), p);
             p.setColor(Color.WHITE);
             p.setTextSize(dp(12));
             p.setStyle(Paint.Style.FILL);
