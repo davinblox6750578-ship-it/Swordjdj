@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.os.Bundle;
+import android.content.SharedPreferences;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -18,6 +19,15 @@ import android.widget.TextView;
 public final class PreviewActivity extends Activity {
     private DemoView demo;
     private int mode = 0;
+    private int boxColor;
+    private int colorIndex;
+    private static final int[] BOX_COLORS = {
+        0xFF8F6BFF, 0xFF35D07F, 0xFF35BFFF, 0xFFFFC247,
+        0xFFFF5C6C, 0xFFFFFFFF
+    };
+    private static final String[] COLOR_NAMES = {
+        "ROXO", "VERDE", "CIANO", "AMARELO", "VERMELHO", "BRANCO"
+    };
     private static final String[] MODES = {"ESP BOX", "ESP LINE", "ESP NAME", "X-RAY DEMO"};
 
     @Override protected void onCreate(Bundle state) {
@@ -41,6 +51,10 @@ public final class PreviewActivity extends Activity {
         note.setPadding(0, dp(6), 0, dp(12));
         page.addView(note);
 
+        SharedPreferences prefs = getSharedPreferences("ks_preview", MODE_PRIVATE);
+        colorIndex = prefs.getInt("box_color_index", 0);
+        boxColor = BOX_COLORS[colorIndex];
+
         demo = new DemoView();
         page.addView(demo, new LinearLayout.LayoutParams(-1, 0, 1));
 
@@ -57,6 +71,22 @@ public final class PreviewActivity extends Activity {
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, dp(52));
         bp.topMargin = dp(12);
         page.addView(change, bp);
+
+        Button color = new Button(this);
+        color.setAllCaps(false);
+        color.setTextColor(Color.WHITE);
+        color.setBackgroundColor(0xFF292333);
+        color.setText("COR DA ESP BOX: " + COLOR_NAMES[colorIndex]);
+        color.setOnClickListener(v -> {
+            colorIndex = (colorIndex + 1) % BOX_COLORS.length;
+            boxColor = BOX_COLORS[colorIndex];
+            prefs.edit().putInt("box_color_index", colorIndex).apply();
+            color.setText("COR DA ESP BOX: " + COLOR_NAMES[colorIndex]);
+            demo.invalidate();
+        });
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, dp(50));
+        cp.topMargin = dp(8);
+        page.addView(color, cp);
 
         Button close = new Button(this);
         close.setText("VOLTAR");
@@ -89,9 +119,12 @@ public final class PreviewActivity extends Activity {
             String[] names = {"ALVO A", "ALVO B", "ALVO C"};
             for (int i=0;i<targets.length;i++) {
                 float x=targets[i][0], y=targets[i][1];
-                p.setColor(0xFF8F6BFF);
+                p.setColor(boxColor);
                 p.setStyle(Paint.Style.STROKE);
-                if (mode == 0) c.drawRect(x-dp(28), y-dp(48), x+dp(28), y+dp(48), p);
+                if (mode == 0) {
+                    // Limites do personagem fictício na cena de demonstração.
+                    c.drawRect(x-dp(22), y-dp(42), x+dp(22), y+dp(42), p);
+                }
                 if (mode == 1) c.drawLine(w/2, h-dp(18), x, y+dp(38), p);
                 if (mode == 2) {
                     p.setStyle(Paint.Style.FILL);
