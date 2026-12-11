@@ -1,0 +1,126 @@
+package com.ks.swordclient;
+
+import android.app.Activity;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * Laboratorio visual local: desenha entidades e blocos ficticios.
+ * Nao le dados do Minecraft nem interage com outros aplicativos.
+ */
+public final class PreviewActivity extends Activity {
+    private DemoView demo;
+    private int mode = 0;
+    private static final String[] MODES = {"ESP BOX", "ESP LINE", "ESP NAME", "X-RAY DEMO"};
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(16), dp(18), dp(16), dp(16));
+        page.setBackgroundColor(Color.rgb(10, 10, 13));
+
+        TextView title = new TextView(this);
+        title.setText("SWORD CLIENT • LABORATÓRIO");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(19);
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        page.addView(title, new LinearLayout.LayoutParams(-1, dp(48)));
+
+        TextView note = new TextView(this);
+        note.setText("DEMONSTRAÇÃO LOCAL — alvos e minérios fictícios. Não representa dados do Minecraft.");
+        note.setTextColor(0xFFB8B2C7);
+        note.setTextSize(12);
+        note.setPadding(0, dp(6), 0, dp(12));
+        page.addView(note);
+
+        demo = new DemoView();
+        page.addView(demo, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        Button change = new Button(this);
+        change.setAllCaps(false);
+        change.setTextColor(Color.WHITE);
+        change.setText(MODES[mode] + " • trocar modo");
+        change.setBackgroundColor(0xFF292333);
+        change.setOnClickListener(v -> {
+            mode = (mode + 1) % MODES.length;
+            change.setText(MODES[mode] + " • trocar modo");
+            demo.invalidate();
+        });
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, dp(52));
+        bp.topMargin = dp(12);
+        page.addView(change, bp);
+
+        Button close = new Button(this);
+        close.setText("VOLTAR");
+        close.setAllCaps(false);
+        close.setOnClickListener(v -> finish());
+        page.addView(close, new LinearLayout.LayoutParams(-1, dp(48)));
+        setContentView(page);
+    }
+
+    private final class DemoView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        DemoView() { super(PreviewActivity.this); setBackgroundColor(0xFF14141B); }
+
+        @Override protected void onDraw(Canvas c) {
+            super.onDraw(c);
+            float w = getWidth(), h = getHeight();
+            p.setStrokeWidth(dp(2));
+            p.setStyle(Paint.Style.STROKE);
+            p.setColor(0xFF6D42D8);
+            c.drawRect(dp(8), dp(8), w-dp(8), h-dp(8), p);
+
+            if (mode == 3) {
+                drawOre(c, w*.25f, h*.30f, "DIAMANTE", 0xFF4FE8FF);
+                drawOre(c, w*.68f, h*.48f, "OURO", 0xFFFFD83A);
+                drawOre(c, w*.43f, h*.72f, "FERRO", 0xFFD8B08C);
+                return;
+            }
+
+            float[][] targets = {{w*.30f,h*.38f},{w*.68f,h*.58f},{w*.48f,h*.76f}};
+            String[] names = {"ALVO A", "ALVO B", "ALVO C"};
+            for (int i=0;i<targets.length;i++) {
+                float x=targets[i][0], y=targets[i][1];
+                p.setColor(0xFF8F6BFF);
+                p.setStyle(Paint.Style.STROKE);
+                if (mode == 0) c.drawRect(x-dp(28), y-dp(48), x+dp(28), y+dp(48), p);
+                if (mode == 1) c.drawLine(w/2, h-dp(18), x, y+dp(38), p);
+                if (mode == 2) {
+                    p.setStyle(Paint.Style.FILL);
+                    p.setTextSize(dp(13));
+                    c.drawText(names[i], x-dp(25), y-dp(55), p);
+                }
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(0xFFB8A3FF);
+                c.drawCircle(x, y, dp(5), p);
+            }
+            p.setColor(Color.WHITE);
+            p.setTextSize(dp(12));
+            p.setStyle(Paint.Style.FILL);
+            c.drawText("CENA SIMULADA • SEM CONEXÃO AO JOGO", dp(18), h-dp(20), p);
+        }
+
+        private void drawOre(Canvas c, float x, float y, String name, int color) {
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFF30303A);
+            c.drawRect(x-dp(34),y-dp(28),x+dp(34),y+dp(28),p);
+            p.setColor(color);
+            c.drawRect(x-dp(18),y-dp(12),x+dp(18),y+dp(12),p);
+            p.setColor(Color.WHITE);
+            p.setTextSize(dp(11));
+            c.drawText(name,x-dp(30),y+dp(45),p);
+        }
+    }
+
+    private int dp(int v) {
+        return (int)(v * getResources().getDisplayMetrics().density + .5f);
+    }
+}
