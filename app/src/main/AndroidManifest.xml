@@ -35,5 +35,8 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-requested floating client controls" />
         </service>
+        <activity
+            android:name=".PreviewActivity"
+            android:exported="false" />
     </application>
 </manifest>
