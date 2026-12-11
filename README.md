@@ -57,3 +57,9 @@ Requisitos sugeridos: Android Studio recente, JDK 17 e SDK Android 35.
 - A opção visual identificada no código é MISC > Cores; Fly, Speed, Auto Jump e AutoMLG não são opções de aparência do menu.
 - A mudança de "Cor ativa" agora também atualiza os separadores coloridos já criados.
 - O título deixa explícito que Cores personaliza o tema do menu, evitando confusão com opções do jogo.
+
+
+## Build pelo GitHub Actions
+- O workflow `.github/workflows/build.yml` compila o APK de debug com JDK 17 e Gradle 8.11.1.
+- O APK é publicado como artefato `SwordClient-apk` na execução do workflow.
+- Para baixar: abra **Actions** → **Build APK** → execução mais recente → **Artifacts**.
