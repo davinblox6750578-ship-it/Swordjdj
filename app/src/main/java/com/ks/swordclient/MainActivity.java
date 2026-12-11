@@ -138,6 +138,16 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Menu visual: os controles não executam nenhuma função.", Toast.LENGTH_LONG).show();
         });
 
+        Button demoBtn = new Button(this);
+        demoBtn.setText("LABORATÓRIO VISUAL (DEMO)");
+        demoBtn.setTextColor(Color.WHITE);
+        demoBtn.setAllCaps(false);
+        demoBtn.setBackground(round(0xFF292333, 15));
+        LinearLayout.LayoutParams demoParams = new LinearLayout.LayoutParams(-1, dp(48));
+        demoParams.topMargin = dp(8);
+        page.addView(demoBtn, demoParams);
+        demoBtn.setOnClickListener(v -> startActivity(new Intent(this, PreviewActivity.class)));
+
         TextView footer = text("SWORD CLIENT  •  BUILD 1.0", 10, 0xFF686873, true);
         footer.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, -2);
