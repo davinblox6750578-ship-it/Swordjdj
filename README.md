@@ -63,3 +63,8 @@ Requisitos sugeridos: Android Studio recente, JDK 17 e SDK Android 35.
 - O workflow `.github/workflows/build.yml` compila o APK de debug com JDK 17 e Gradle 8.11.1.
 - O APK é publicado como artefato `SwordClient-apk` na execução do workflow.
 - Para baixar: abra **Actions** → **Build APK** → execução mais recente → **Artifacts**.
+
+## Laboratório visual local
+- A tela **LABORATÓRIO VISUAL (DEMO)** demonstra estilos ESP Box, ESP Line, ESP Name e marcação de blocos com entidades e minérios fictícios.
+- A demonstração é desenhada dentro do próprio Sword Client. Ela não lê a tela, memória, entidades ou blocos do Minecraft e não funciona como X-Ray/ESP dentro do jogo.
+- Não existe integração de renderização com o Bedrock neste repositório. Uma integração real exigiria uma API/modificação oficialmente suportada para o ambiente de teste; o menu Android isolado não consegue alterar o renderizador do Minecraft.
